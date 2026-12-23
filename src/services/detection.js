@@ -5,7 +5,6 @@ const config = require('../config');
 let rt = null;
 let model = null;
 let loadError = null;
-const yolo = require('./yolo');
 
 async function load() {
   if (rt) return true;
@@ -16,9 +15,11 @@ async function load() {
   }
   try {
     rt = require('onnxruntime-node');
+    const yolo = require('./yolo');
     model = await yolo.load(modelPath);
     return true;
   } catch (e) {
+    rt = null;
     loadError = `Detector unavailable: ${e.message}`;
     return false;
   }
@@ -28,7 +29,8 @@ async function detect(imagePath) {
   const ok = await load();
   if (!ok) return { available: false, labels: [], error: loadError };
   try {
-const dets = await yolo.detect(model, imagePath, 0.4);
+    const yolo = require('./yolo');
+    const dets = await yolo.detect(model, imagePath, 0.4);
     return {
       available: true,
       labels: dets.map(d => ({ label: d.class, confidence: Number(d.score.toFixed(3)), box: d.box || null })),

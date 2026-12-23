@@ -133,6 +133,25 @@ For other YOLO ONNX exports, export from Ultralytics: `yolo export model=yolov8n
 6. Admin logs in, reviews the pending claim in the Admin tab.
 7. Admin approves → the item's status changes to **Recovered** and dashboard statistics update.
 
+## Deploy Online (Render, free)
+
+This app runs as a normal Node web server, so it needs a host that keeps a Node process alive. Vercel's serverless functions are not a good fit: the JSON database and uploaded images need a writable disk.
+
+1. Push this repository to GitHub.
+2. Open https://render.com and sign in with GitHub.
+3. Click **New → Blueprint**, pick this repository, and apply. `render.yaml` sets the build, start command, and health check.
+4. In the Render dashboard, open the service and add environment variables:
+   - `ADMIN_USERNAME` = your admin username (for example `admin`)
+   - `ADMIN_PASSWORD` = your admin password
+5. Wait for the deploy to finish, then open the `https://<service>.onrender.com` URL.
+
+Notes for the free plan:
+
+- The free instance sleeps after about 15 minutes of no traffic. The next visit takes up to a minute to wake up.
+- The disk on the free plan is temporary. Reports and uploaded images reset after a restart or sleep, and the sample items are reloaded. Set `MONGO_URI` to a MongoDB connection string for lasting data.
+- Keep `EMBEDDINGS_ENABLED` and `DETECTION_ENABLED` as `false` on the free plan. The heavy AI packages are optional and the app runs without them.
+- Health check: `https://<service>.onrender.com/api/health` must return `{"ok":true}`.
+
 ## Team
 
 - Rishabh Dhillon
